@@ -205,7 +205,7 @@ def build_widar_features(date: str = WIDAR_DATE, force: bool = False, verbose: b
     from joblib import Parallel, delayed                      # threads: NumPy releases the GIL in the heavy parts
     keys = sorted(groups)
     t0 = time.time()
-    out = Parallel(n_jobs=-1, prefer="threads")(delayed(one_instance)(k, groups[k]) for k in keys)
+    out = Parallel(n_jobs=4, prefer="threads")(delayed(one_instance)(k, groups[k]) for k in keys)   # bounded memory
     X, y, meta = [], [], {"location": [], "orientation": [], "repetition": []}
     skipped = []
     for (user, g, loc, ori, rep), (feat, why) in zip(keys, out):

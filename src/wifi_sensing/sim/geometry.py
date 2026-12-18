@@ -123,7 +123,7 @@ def expected_fringes(d: np.ndarray, lam: float) -> float:
 # --- Step 1.11: sensitivity map --------------------------------------------
 
 def sensitivity_map(p_tx, p_rx, fc, subcarriers, static_taps, extent, n: int | tuple[int, int] = 160,
-                    eps: float = 0.01, refl_gain: float = 0.1, chunk_points: int = 40_000):
+                    eps: float = 0.01, refl_gain: float = 0.1, chunk_points: int = 20_000):
     """Listing 7.2, vectorised: mean | |H(p + eps*y_hat)| - |H(p)| | over subcarriers.
 
     extent = (xmin, xmax, ymin, ymax); n = points per axis, or (nx, ny).

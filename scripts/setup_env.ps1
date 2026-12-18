@@ -32,6 +32,13 @@ Write-Host "`n[2/5] Installing packages..."
 Push-Location $RepoRoot
 try { & $Py -m pip install -r requirements.txt } finally { Pop-Location }
 
+Write-Host "`n      Capping BLAS threads at 4 for every process in this environment..."
+# OpenBLAS reserves a buffer per CPU thread at import (~1.3 GB for numpy+scipy+sklearn on a
+# 20-thread laptop, 284 MB with 4). A .pth line starting with 'import' runs at Python startup.
+$SitePackages = & $Py -c "import sysconfig; print(sysconfig.get_paths()['purelib'])"
+'import os; [os.environ.setdefault(k, "4") for k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS")]' |
+    Out-File -Encoding ascii (Join-Path $SitePackages "wifi_env_blas_threads.pth")
+
 Write-Host "`n[3/5] Registering Jupyter kernel 'wifi-env'..."
 & $Py -m ipykernel install --user --name wifi-env --display-name "Python (wifi-env)"
 

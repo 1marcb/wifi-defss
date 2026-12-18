@@ -5,7 +5,7 @@ built from first principles in Python: phase sanitization, Doppler spectrograms,
 recognition with honest cross-domain evaluation, MUSIC and SpotFi angle/delay estimation.
 
 Follows *WiFi Channel State Information Sensing -- Theory, Implementation, and a Staged
-Project* (kept locally as `docs/WiFi-CSI-Sensing-Textbook.pdf`, not redistributed here). This
+Project* (the book is kept privately and is not part of this repository). This
 repository is **Phase 1: simulation only, $0 of hardware** -- 47 steps across eight blocks (A-H).
 
 ## Quick start

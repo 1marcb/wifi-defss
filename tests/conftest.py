@@ -1,6 +1,11 @@
-"""Shared test configuration: headless plotting and a fixed random generator."""
+"""Shared test configuration: bounded BLAS threads, headless plotting, a fixed random generator."""
 
-import matplotlib
+import os
+
+for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_k, "4")              # see experiments/__init__.py
+
+import matplotlib  # noqa: E402
 
 matplotlib.use("Agg")
 

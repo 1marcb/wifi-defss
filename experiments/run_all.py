@@ -34,9 +34,15 @@ def stitch():
 
 def main():
     t0 = time.time()
+    import gc
+
+    import matplotlib.pyplot as plt
+
     for mod in BLOCKS:
         t = time.time()
         mod.run_all()
+        plt.close("all")             # release figures and arrays before the next block
+        gc.collect()
         print(f"  [{mod.BLOCK}] {time.time() - t:.0f} s")
     out = stitch()
     print(f"\nAll blocks done in {time.time() - t0:.0f} s -> {out}")

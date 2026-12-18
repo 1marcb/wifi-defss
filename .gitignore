@@ -21,8 +21,13 @@ data/
 *.npy
 *.npz
 
-# Reference material that is not ours to redistribute
-docs/*.pdf
+# Textbooks and reference material: NEVER commit (kept in ..\WIFICSI_private\textbooks).
+# A local pre-commit hook (.git/hooks/pre-commit) also refuses these.
+*.pdf
+*.epub
+*.djvu
+*.mobi
+*.tex
 
 # OS / editor
 .DS_Store
