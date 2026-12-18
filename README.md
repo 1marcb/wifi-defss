@@ -5,8 +5,8 @@ built from first principles in Python: phase sanitization, Doppler spectrograms,
 recognition with honest cross-domain evaluation, MUSIC and SpotFi angle/delay estimation.
 
 Follows *WiFi Channel State Information Sensing -- Theory, Implementation, and a Staged
-Project* (`docs/WiFi-CSI-Sensing-Textbook.pdf`). This repository is **Phase 1: simulation
-only, $0 of hardware** -- 47 steps across eight blocks (A-H).
+Project* (kept locally as `docs/WiFi-CSI-Sensing-Textbook.pdf`, not redistributed here). This
+repository is **Phase 1: simulation only, $0 of hardware** -- 47 steps across eight blocks (A-H).
 
 ## Quick start
 
@@ -20,6 +20,32 @@ python -m experiments.run_all       # regenerate every figure and table (~2 min)
 ```
 
 Then open `notebooks/checkpoint_A_ofdm.ipynb` (kernel "Python (wifi-env)") and work forward.
+
+## See it work
+
+Run from the repository root with the environment active. Each block prints its numbers and
+writes figures to `results/figures/<block>/` and a table to `results/tables/<block>.md`.
+
+| Command | What you see | Time |
+|---|---|---|
+| `python -m experiments.block_a_ofdm` | OFDM link, CSI = Y/X at the noise floor, cyclic-prefix demo | ~5 s |
+| `python -m experiments.block_b_geometry` | Fresnel fringes, sensitivity map, breathing and blind spots | ~10 s |
+| `python -m experiments.block_c_sanitize` | phase-sanitization benchmark vs SNR, Moebius arc | ~5 s |
+| `python -m experiments.block_d_conditioning` | resample, Hampel, static removal, band-pass (four-panel) | ~5 s |
+| `python -m experiments.block_e_real_data` | real CSI: SignFi vs Widar3.0, coherence check *(needs data)* | ~10 s |
+| `python -m experiments.block_f_doppler` | Doppler spectrograms, five-split classification (sim + real) | ~1-3 min |
+| `python -m experiments.block_g_music` | MUSIC: resolution, coherent sources, real arrays | ~10 s |
+| `python -m experiments.block_h_spotfi` | SpotFi 2D angle-delay heatmaps | ~40 s |
+| `python -m experiments.run_all` | all of the above + `results/PHASE1_RESULTS.md` | ~2 min |
+
+Blocks A-D and the simulated parts of F-H need no data. To play with the simulator directly:
+
+```python
+import numpy as np
+from wifi_sensing.sim import ofdm_link
+r = ofdm_link({0: 1.0, 3: 0.5j, 7: 0.25}, snr_db=20, rng=np.random.default_rng(0))
+print(np.abs(r.H_hat[:5] - r.H_true[:5]))      # CSI error per subcarrier
+```
 
 ## Phase 1 status
 

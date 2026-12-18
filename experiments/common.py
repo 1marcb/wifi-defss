@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import numpy as np
 
-from wifi_sensing.paths import table_path
+from wifi_sensing.paths import display_path, table_path
 from wifi_sensing.plotting import save  # noqa: F401  (re-exported for the block modules)
 
 
 def _jsonable(v):
+    if isinstance(v, str):
+        return display_path(v) if Path(v).is_absolute() else v
     if isinstance(v, (np.floating, np.integer)):
         return v.item()
     if isinstance(v, np.ndarray):

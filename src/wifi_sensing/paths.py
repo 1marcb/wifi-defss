@@ -22,6 +22,13 @@ def data_dir() -> Path:
     return Path(env) if env else Path.home() / "wifi-csi-data"
 
 
+def display_path(p) -> str:
+    """Path for reports and notebooks: the home folder shown as '~' so results never embed
+    a personal absolute path (this repository is public)."""
+    s, home = str(p), str(Path.home())
+    return "~" + s[len(home):] if s.lower().startswith(home.lower()) else s
+
+
 def figure_path(block: str, name: str) -> Path:
     """results/figures/<block>/<name>.png, creating the folder if needed."""
     out = FIGURES_DIR / block

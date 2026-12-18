@@ -100,7 +100,7 @@ def step_1_17_benchmark(snrs=(0, 5, 10, 15, 20, 25, 30), n_seeds: int = 5):
     methods = list(rows[snrs[0]].keys())
     fig, ax = plt.subplots(figsize=(6.5, 4))
     for mth in methods:
-        ax.plot(snrs, [rows[s_][mth] for s_ in snrs], "o-", ms=4, label=mth, ls="--" if "RAW" in mth else "-")
+        ax.plot(snrs, [rows[s_][mth] for s_ in snrs], marker="o", ms=4, label=mth, ls="--" if "RAW" in mth else "-")
     ax.axhline(np.pi / np.sqrt(3), color="k", lw=0.8, ls=":", label="pi/sqrt(3): no information")
     ax.set(xlabel="CSI SNR (dB)", ylabel="RMS phase error (rad)", title="Step 1.17: sanitization benchmark vs ground truth")
     ax.legend(fontsize=7)

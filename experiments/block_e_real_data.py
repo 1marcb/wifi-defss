@@ -21,7 +21,7 @@ import numpy as np
 
 from wifi_sensing.features import BANDS, coherence_check, condition, interpacket_intervals
 from wifi_sensing.io import find_widar_files, load_signfi, load_widar_csi, signfi_path
-from wifi_sensing.paths import data_dir
+from wifi_sensing.paths import data_dir, display_path
 from wifi_sensing.sanitize import sanitize_conj, sanitize_linear_lstsq, sanitize_ratio
 
 from .common import banner, save, write_metrics
@@ -33,7 +33,7 @@ WIDAR_DATE = "20181128"
 def data_status() -> dict:
     sp = signfi_path("lab_276_dl")
     widar = find_widar_files("dat", date=WIDAR_DATE)
-    return dict(signfi=sp.exists(), widar_dat_files=len(widar), widar_date=WIDAR_DATE, data_dir=str(data_dir()))
+    return dict(signfi=sp.exists(), widar_dat_files=len(widar), widar_date=WIDAR_DATE, data_dir=display_path(data_dir()))
 
 
 def widar_sample(n: int = 12, receiver: int = 1):
@@ -45,7 +45,7 @@ def step_1_24_load(path=None):
     """Download SignFi and parse it through the io/ layer."""
     d = load_signfi(path)
     return d, dict(csi_shape=list(d.csi.shape), csi_var=d.csi_var, label_var=d.label_var,
-                   n_classes=int(np.unique(d.labels).size), source=d.source)
+                   n_classes=int(np.unique(d.labels).size), source=display_path(d.source))
 
 
 def step_1_25_first_look(d, widar_recs):
