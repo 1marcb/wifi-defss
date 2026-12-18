@@ -39,11 +39,21 @@ def clean_timestamps(csi: np.ndarray, ts: np.ndarray):
 
 
 def load_csi(path, tx_stream: int = 0, scaled: bool = True) -> CSIRecording:
-    """Read a capture with CSIKit. Returns CSI as (T, K, M_rx) for one transmit stream.
+    """Read a capture. Returns CSI as (T, K, M_rx) for one transmit stream.
 
-    Frames whose matrix shape differs from the most common shape (e.g. the
-    receiver briefly reported fewer antennas) are dropped and counted in meta.
+    Intel 5300 .dat files use our own parser (io/intel5300.py); everything else
+    goes through CSIKit. Frames whose matrix shape differs from the most common
+    shape (e.g. the receiver briefly reported fewer antennas) are dropped.
     """
+    if Path(path).suffix.lower() == ".dat":
+        from .intel5300 import load_intel5300
+
+        csi, ts, meta = load_intel5300(path, tx_stream=tx_stream, scaled=scaled)
+        ts = unwrap_counter(ts, INTEL_TIMESTAMP_PERIOD_S)
+        csi, ts = clean_timestamps(csi, ts)
+        meta.update(source=str(path), reader="intel5300 (wifi_sensing)")
+        return CSIRecording(csi, ts, meta)
+
     from CSIKit.reader import get_reader
 
     path = str(Path(path))

@@ -10,7 +10,7 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import numpy as np
 
-from wifi_sensing.array import (cluster_peaks, direct_path_likelihood, find_doa_peaks, find_peaks_2d,
+from wifi_sensing.array import (cluster_peaks, direct_path_likelihood, find_doa_peaks, find_peaks_2d, mdl_order,
                                 forward_backward_average, joint_steering_vector, music_spectrum, sample_covariance,
                                 spotfi_music, spotfi_smoothed_matrix)
 from wifi_sensing.io import load_signfi, signfi_path
@@ -142,21 +142,79 @@ def step_1_47_direct_path(seed: int = 2, n_packets: int = 10):
                      clusters=[{k: round(v, 2) if isinstance(v, float) else v for k, v in c.items()} for c in clusters])
 
 
-def step_real_heatmap(inst: int = 0):
-    """Checkpoint H: a 2D angle-delay heatmap from real Intel 5300 CSI (SignFi)."""
-    if not signfi_path("lab_276_dl").exists():
-        return None, dict(status="PENDING: SignFi (Intel 5300 CSI) not downloaded (docs/datasets.md)")
-    d = load_signfi()
-    df = 625e3                                 # 20 MHz grouping (every 2nd tone), approximately uniform
-    H = d.csi[inst, 0].astype(complex).T       # first packet: (M=3, N=30)
-    Hs = sanitize_linear_multi(H.T).T
-    taus = np.arange(-200, 401) * 1e-9
-    P, L = spotfi_music(Hs, taus, THETAS, n_paths=None, df=df)
-    fig, ax = plt.subplots(figsize=(7, 4))
-    im = ax.pcolormesh(taus * 1e9, np.rad2deg(THETAS), P, shading="auto", vmin=-30, vmax=0)
-    ax.set(xlabel="relative ToF (ns)", ylabel="AoA (deg, uncalibrated)", title="Checkpoint H: SpotFi on real Intel 5300 CSI (SignFi)")
-    fig.colorbar(im, ax=ax, label="dB")
-    return fig, dict(paths_mdl=int(L), peaks=find_peaks_2d(P, THETAS, taus, 3)[:, :2].round(1).tolist())
+def _real_spotfi(H, taus, df, max_paths=4, n_ant_win=2, forward_backward=False):
+    """One real packet (M, N): SpotFi common-slope sanitisation, MDL path count (capped), 2D MUSIC."""
+    from wifi_sensing.constants import INTEL5300_SUBCARRIERS_20MHZ
+    Hs = sanitize_linear_multi(H.T, subcarrier_idx=INTEL5300_SUBCARRIERS_20MHZ).T
+    X = spotfi_smoothed_matrix(Hs, n_ant_win=n_ant_win)
+    L = int(np.clip(mdl_order(np.linalg.eigvalsh(X @ X.conj().T / X.shape[1]), X.shape[1]), 1, max_paths))
+    P, _ = spotfi_music(Hs, taus, THETAS, n_paths=L, df=df, n_ant_win=n_ant_win, forward_backward=forward_backward)
+    return P, L
+
+
+def _direct_path(csi, taus, df, n_packets, **kw):
+    peaks = []
+    for t in np.linspace(0, csi.shape[0] - 1, n_packets).astype(int):          # packets spread over the gesture
+        P, L = _real_spotfi(csi[t].T, taus, df, **kw)
+        peaks.append(find_peaks_2d(P, THETAS, taus, n_peaks=L))
+    peaks = np.vstack(peaks)
+    clusters, best = direct_path_likelihood(peaks, cluster_peaks(peaks, n_clusters=min(5, len(peaks))))
+    return clusters[best]["theta"]
+
+
+def step_real_heatmap(n_recordings: int = 20, n_packets: int = 10, seed: int = 0, show_receiver: int = 4):
+    """Checkpoint H: SpotFi on REAL Intel 5300 CSI (Widar3.0 raw captures), all six receivers.
+
+    Widar3.0 uses channel 165 (20 MHz): the 30 reported groups are every 2nd tone,
+    so df ~ 625 kHz (the grouping is not perfectly uniform near DC; treated as uniform).
+    Per receiver, the direct-path angle from Eq. 13.5 is compared with the MUSIC
+    dominant angle (Step 1.42) on the same recordings -- two independent methods.
+    Also compares the (15 x 3) + forward-backward window, which fixed the same-delay
+    ambiguity in simulation (Step 1.46).
+    """
+    import warnings
+
+    from wifi_sensing.io import find_widar_files, load_widar_csi, parse_widar_filename
+
+    from .block_g_music import dominant_aoa
+    files = find_widar_files("dat", date="20181128")
+    if not files:
+        return None, dict(status="PENDING: Widar3.0 raw Intel 5300 captures not downloaded (docs/datasets.md)")
+    df = 625e3
+    taus = np.arange(-150, 251, 2) * 1e-9
+    stats, example = {}, None
+    for rx in range(1, 7):
+        fl = [f for f in files if parse_widar_filename(f.name).receiver == rx]
+        pick = np.random.default_rng(seed + rx).choice(len(fl), min(n_recordings, len(fl)), replace=False)
+        res = {"MUSIC (1.42)": [], "SpotFi 15x2": [], "SpotFi 15x3+FB": []}
+        for i in pick:
+            csi = load_widar_csi(fl[i]).csi
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                res["MUSIC (1.42)"].append(dominant_aoa(csi)[0])
+                res["SpotFi 15x2"].append(_direct_path(csi, taus, df, n_packets))
+                res["SpotFi 15x3+FB"].append(_direct_path(csi, taus, df, n_packets, n_ant_win=3, forward_backward=True))
+            if example is None and rx == show_receiver:
+                example = (_real_spotfi(csi[0].T, taus, df), fl[i].name)
+        stats[f"r{rx}"] = {k: dict(median=float(np.median(v)), iqr=float(np.subtract(*np.percentile(v, [75, 25]))))
+                           for k, v in res.items()}
+    (P, L), name = example
+    fig, axs = plt.subplots(1, 2, figsize=(14, 4), gridspec_kw=dict(width_ratios=[1.3, 1]))
+    im = axs[0].pcolormesh(taus * 1e9, np.rad2deg(THETAS), P, shading="auto", vmin=-30, vmax=0)
+    axs[0].set(xlabel="relative ToF (ns, after sanitisation)", ylabel="AoA (deg, uncalibrated)",
+               title=f"Checkpoint H: SpotFi (15x2) on real Intel 5300 CSI\n{name}, one packet, MDL paths = {L}")
+    fig.colorbar(im, ax=axs[0], label="dB")
+    for j, (meth, mk) in enumerate([("MUSIC (1.42)", "o"), ("SpotFi 15x2", "s"), ("SpotFi 15x3+FB", "^")]):
+        med = [stats[f"r{r}"][meth]["median"] for r in range(1, 7)]
+        iqr = [stats[f"r{r}"][meth]["iqr"] / 2 for r in range(1, 7)]
+        axs[1].errorbar(np.arange(1, 7) + 0.15 * (j - 1), med, yerr=iqr, fmt=mk, capsize=3, label=meth)
+    axs[1].set(xlabel="receiver", ylabel="dominant / direct-path AoA (deg)", ylim=(-95, 95),
+               title=f"median +/- IQR/2 over {n_recordings} recordings per receiver")
+    axs[1].legend(fontsize=7)
+    agree = [r for r in stats if abs(stats[r]["SpotFi 15x2"]["median"] - stats[r]["MUSIC (1.42)"]["median"]) < 6
+             and stats[r]["SpotFi 15x2"]["iqr"] < 10]
+    return fig, dict(per_receiver=stats, recordings_per_receiver=n_recordings, spotfi_music_agree=agree,
+                     example=name, example_mdl_paths=L)
 
 
 def run_all():
@@ -173,6 +231,23 @@ def run_all():
         print(f"Step {name}: {m[name]}")
     a, h, dp = m["1.43"], m["1.44-1.45"], m["1.47"]
     amb = "<br>".join(f"{k}: 1D ({v['one_d_kind']}) -> {v['one_d_peaks']}; 2D -> {v['two_d_peaks']}" for k, v in m["1.46"].items())
+    real = m["real"]
+    if "status" in real:
+        real_md = f"**{real['status']}**"
+    else:
+        rows = "\n".join(
+            f"| {r} | " + " | ".join(f"{v[k]['median']:+.1f} ({v[k]['iqr']:.0f})" for k in ("MUSIC (1.42)", "SpotFi 15x2", "SpotFi 15x3+FB"))
+            + " |" for r, v in real["per_receiver"].items())
+        real_md = f"""Real Intel 5300 CSI (Widar3.0 20181128), {real['recordings_per_receiver']} recordings per receiver, angle in deg as
+median (IQR). Uncalibrated: RF-chain phase offsets bias every column alike.
+
+| Receiver | MUSIC dominant AoA | SpotFi direct path (15 x 2, as published) | SpotFi direct path (15 x 3 + FB) |
+|---|---|---|---|
+{rows}
+
+SpotFi (15 x 2) and MUSIC agree (within 6 deg, IQR < 10 deg) on receivers {', '.join(real['spotfi_music_agree']) or 'none'}.
+The (15 x 3) + forward-backward window that fixed the same-delay ambiguity in simulation does not transfer: forward-backward
+averaging assumes a conjugate-symmetric array, which uncalibrated RF-chain offsets break."""
     md = f"""
 ## Block H -- SpotFi
 
@@ -183,7 +258,10 @@ def run_all():
 | Three paths, truth (deg, ns) {h['truth']} | 2D peaks {h['peaks']} |
 | Ambiguity resolution | {amb} |
 | Direct path via clustering + likelihood (strongest path is a reflection at {dp['strongest_cluster_theta_deg']:.1f} deg) | chosen {dp['direct_theta_deg']:.1f} deg (truth {dp['true_direct_deg']:.0f} deg); earliest cluster: {dp['earliest_cluster']} |
-| Checkpoint H (real Intel 5300 CSI) | {m['real'].get('status', f"heatmap computed, MDL paths {m['real'].get('paths_mdl')}")} |
+
+### Checkpoint H -- real data
+
+{real_md}
 """
     write_metrics(BLOCK, m, md)
     return m

@@ -127,6 +127,62 @@
     }
   },
   "1.42": {
-    "status": "PENDING: SignFi not downloaded (docs/datasets.md)"
+    "widar": {
+      "r1": {
+        "median_deg": -74.375,
+        "iqr_deg": 2.75,
+        "endfire_frac": 0.0,
+        "mdl_counts": {
+          "2": 40
+        }
+      },
+      "r2": {
+        "median_deg": -12.749999999999996,
+        "iqr_deg": 55.81249999999999,
+        "endfire_frac": 0.0,
+        "mdl_counts": {
+          "2": 40
+        }
+      },
+      "r3": {
+        "median_deg": 16.000000000000004,
+        "iqr_deg": 99.8125,
+        "endfire_frac": 0.0,
+        "mdl_counts": {
+          "2": 40
+        }
+      },
+      "r4": {
+        "median_deg": -61.0,
+        "iqr_deg": 0.5625,
+        "endfire_frac": 0.0,
+        "mdl_counts": {
+          "2": 40
+        }
+      },
+      "r5": {
+        "median_deg": -45.0,
+        "iqr_deg": 1.5625,
+        "endfire_frac": 0.0,
+        "mdl_counts": {
+          "2": 40
+        }
+      },
+      "r6": {
+        "median_deg": 65.0,
+        "iqr_deg": 3.8125,
+        "endfire_frac": 0.0,
+        "mdl_counts": {
+          "2": 40
+        }
+      }
+    },
+    "signfi_contrast": {
+      "median_deg": -23.75,
+      "iqr_deg": 1.749999999999993,
+      "endfire_frac": 0.0
+    },
+    "antenna_spacing": "assumed lambda/2 (not documented)",
+    "note": "angles are uncalibrated: per-RF-chain phase offsets bias them until Phase 5 calibration"
   }
 }

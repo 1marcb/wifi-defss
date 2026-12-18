@@ -28,7 +28,12 @@
     "loglog_slope": 0.5091157110719108
   },
   "1.31": {
-    "status": "PENDING: needs Widar3.0 raw .dat and matching DFS .mat files in data_dir/widar3"
+    "recordings": 24,
+    "similarity_same_recording": 0.7272393128267179,
+    "similarity_std": 0.11925183490193718,
+    "chance_different_gesture": 0.48404128318063105,
+    "shipped_dfs_files": 0,
+    "note": "shipped DFS profiles are only on Widar's FTP, not the Tsinghua mirror; validated against the authors' algorithm instead"
   },
   "dataset": {
     "windows": 1728,
@@ -169,6 +174,115 @@
         "worst": "walk",
         "worst_recall": 0.0
       }
+    ]
+  },
+  "1.34_real": {
+    "SVM (RBF)": [
+      {
+        "split": "Random over recordings (in-domain)",
+        "acc": 0.9491901565995526,
+        "acc_std": 0.01731289485306906,
+        "f1": 0.9481494212704371,
+        "worst": "Push&Pull",
+        "worst_recall": 0.928
+      },
+      {
+        "split": "Leave-one-repetition-out (session proxy)",
+        "acc": 0.9572792792792792,
+        "acc_std": 0.02042343733234303,
+        "f1": 0.9573705602262728,
+        "worst": "Push&Pull",
+        "worst_recall": 0.92
+      },
+      {
+        "split": "Leave-one-location-out",
+        "acc": 0.6991767337807607,
+        "acc_std": 0.0630609023636961,
+        "f1": 0.6931231368058147,
+        "worst": "Draw-O(H)",
+        "worst_recall": 0.648
+      },
+      {
+        "split": "Leave-one-orientation-out",
+        "acc": 0.4519821029082774,
+        "acc_std": 0.07950928479543816,
+        "f1": 0.42650009652974247,
+        "worst": "Draw-O(H)",
+        "worst_recall": 0.216
+      }
+    ],
+    "Random forest": [
+      {
+        "split": "Random over recordings (in-domain)",
+        "acc": 0.8837315436241611,
+        "acc_std": 0.015281842351100536,
+        "f1": 0.883415931516609,
+        "worst": "Draw-O(H)",
+        "worst_recall": 0.808
+      },
+      {
+        "split": "Leave-one-repetition-out (session proxy)",
+        "acc": 0.9344684684684685,
+        "acc_std": 0.026528715493191347,
+        "f1": 0.9345302222957328,
+        "worst": "Draw-Zigzag(H)",
+        "worst_recall": 0.9112903225806451
+      },
+      {
+        "split": "Leave-one-location-out",
+        "acc": 0.6818970917225952,
+        "acc_std": 0.0720067728164617,
+        "f1": 0.6756737551336359,
+        "worst": "Draw-O(H)",
+        "worst_recall": 0.496
+      },
+      {
+        "split": "Leave-one-orientation-out",
+        "acc": 0.42384787472035795,
+        "acc_std": 0.08209208396848644,
+        "f1": 0.39134184179967985,
+        "worst": "Draw-O(H)",
+        "worst_recall": 0.176
+      }
+    ],
+    "Majority class": [
+      {
+        "split": "Random over recordings (in-domain)",
+        "acc": 0.12165548098434005,
+        "acc_std": 0.01144952367877414,
+        "f1": 0.03612268623365643,
+        "worst": "Push&Pull",
+        "worst_recall": 0.0
+      },
+      {
+        "split": "Leave-one-repetition-out (session proxy)",
+        "acc": 0.1671171171171171,
+        "acc_std": 0.0009009009009009028,
+        "f1": 0.047729149463253503,
+        "worst": "Sweep",
+        "worst_recall": 0.0
+      },
+      {
+        "split": "Leave-one-location-out",
+        "acc": 0.16711409395973154,
+        "acc_std": 0.0005479842825018378,
+        "f1": 0.047728516694033926,
+        "worst": "Sweep",
+        "worst_recall": 0.0
+      },
+      {
+        "split": "Leave-one-orientation-out",
+        "acc": 0.16711409395973154,
+        "acc_std": 0.0005479842825018378,
+        "f1": 0.047728516694033926,
+        "worst": "Sweep",
+        "worst_recall": 0.0
+      }
+    ],
+    "instances": 748,
+    "skipped": [
+      "user6-5-3-3-2: truncated ['user6-5-3-3-2-r4.dat']",
+      "user6-6-2-5-2: truncated ['user6-6-2-5-2-r5.dat']"
     ]
   }
 }

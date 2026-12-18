@@ -17,6 +17,7 @@ SignFi ships no per-packet timestamps; the nominal interval is 5 ms (200 Hz).
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -74,13 +75,38 @@ def to_canonical(arr: np.ndarray) -> np.ndarray:
     return np.transpose(arr, (ax_n, ax_t, ax_k, ax_m))
 
 
-def load_signfi(path=None, csi_var: str | None = None, label_var: str | None = None) -> SignFiData:
-    """Load one SignFi .mat file into the canonical layout. Path defaults to lab_276_dl."""
+def _cache_paths(path: Path):
+    return path.with_suffix(".csi.npy"), path.with_suffix(".labels.npy"), path.with_suffix(".meta.json")
+
+
+def load_signfi(path=None, csi_var: str | None = None, label_var: str | None = None, cache: bool = True) -> SignFiData:
+    """Load one SignFi .mat file into the canonical layout. Path defaults to lab_276_dl.
+
+    The first load decompresses the .mat (peak ~3 GB RAM for lab_276_dl) and, with
+    cache=True, writes the canonical complex64 array next to it as <name>.csi.npy.
+    Later loads memory-map that file: near-zero RAM, and d.csi[i] reads one
+    instance from disk on demand (instances are the first, contiguous axis).
+    """
     path = Path(path) if path else signfi_path("lab_276_dl")
     if not path.exists():
         raise FileNotFoundError(
             f"{path} not found. Download SignFi (see docs/datasets.md) and place the .mat files in "
             f"{data_dir() / 'signfi'}")
+    c_csi, c_lab, c_meta = _cache_paths(path)
+    if (cache and csi_var is None and label_var is None and c_csi.exists() and c_meta.exists()
+            and c_csi.stat().st_mtime >= path.stat().st_mtime):
+        meta = json.loads(c_meta.read_text())
+        return SignFiData(np.load(c_csi, mmap_mode="r"), np.load(c_lab, allow_pickle=False),
+                          meta["csi_var"], meta["label_var"], str(path))
+    data = _load_signfi_mat(path, csi_var, label_var)
+    if cache:
+        np.save(c_csi, data.csi)
+        np.save(c_lab, data.labels, allow_pickle=False)
+        c_meta.write_text(json.dumps(dict(csi_var=data.csi_var, label_var=data.label_var)))
+    return data
+
+
+def _load_signfi_mat(path: Path, csi_var: str | None, label_var: str | None) -> SignFiData:
     variables = list_variables(path)
     if csi_var is None:
         cands = _csi_candidates(variables)
@@ -91,7 +117,10 @@ def load_signfi(path=None, csi_var: str | None = None, label_var: str | None = N
         labs = [n for n in variables if "label" in n.lower()]
         label_var = labs[0] if labs else None
     d = load_variables(path, [csi_var] + ([label_var] if label_var else []))
-    csi = to_canonical(np.asarray(d[csi_var]).astype(np.complex64))
+    raw = d.pop(csi_var)
+    # complex64 in C order with instances first: one contiguous block per instance.
+    csi = np.ascontiguousarray(to_canonical(raw), dtype=np.complex64)
+    del raw
     labels = np.asarray(d[label_var]).ravel() if label_var else np.zeros(csi.shape[0], int)
     if labels.dtype == object:
         labels = np.array([str(np.asarray(v).ravel()[0]) for v in labels])

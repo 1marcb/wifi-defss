@@ -50,6 +50,21 @@ def test_step_1_31_dfs_similarity_metric():
     assert dfs_similarity(f, t, S, f, t, S[::-1]) < 0.5                  # mirrored Doppler is different
 
 
+def test_widar_reference_dfs_port_finds_a_doppler_tone():
+    """The get_doppler_spectrum.m port must put a +25 Hz path-length rate at +25 Hz."""
+    from wifi_sensing.features.doppler import widar_reference_dfs
+    rng = np.random.default_rng(0)
+    fs, T = 1000.0, 1500
+    t = np.arange(T) / fs
+    static = rng.standard_normal((1, 30, 3)) + 1j * rng.standard_normal((1, 30, 3)) + 3
+    dyn = 0.2 * np.exp(-2j * np.pi * 25.0 * t)[:, None, None] * np.exp(1j * rng.uniform(0, 6, (1, 30, 3)))
+    csi = static + dyn + 0.01 * (rng.standard_normal((T, 30, 3)) + 1j * rng.standard_normal((T, 30, 3)))
+    f, S = widar_reference_dfs(csi, fs)
+    assert S.shape == (121, T) and np.allclose(S.sum(0), 1)
+    peak = f[np.argmax(S[:, 300:1200].mean(1))]
+    assert abs(abs(peak) - 25) <= 1
+
+
 def test_step_1_32_features_have_documented_length():
     f = np.linspace(-80, 80, 129)
     S = np.random.default_rng(0).random((129, 30))

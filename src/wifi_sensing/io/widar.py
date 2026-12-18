@@ -6,16 +6,16 @@ velocity profiles (BVP). Download from IEEE DataPort (free account, CC BY 4.0;
 DOI 10.21227/7znf-qp86) or the Tsinghua/Baidu mirrors listed on the project page,
 into <data_dir>/widar3/. See docs/datasets.md.
 
-From the project page:
-    CSI  id-a-b-c-d-rX.dat   X = receiver 1..6
-    DFS  id-a-b-c-d.mat      6 x 121 x T, bins spanning [-60, 60] Hz
-    BVP  id-a-b-c-d.mat      20 x 20 x T  (velocity along x, along y)
+From the dataset README (README.pdf on the Tsinghua mirror):
+    CSI  id-a-b-c-d-rX.dat  a = gesture, b = torso location, c = face orientation,
+                            d = repetition, X = receiver 1..6
+    DFS  id-a-b-c-d*.mat    6 x 121 x T, bins [-60, 60] Hz, 1000 Hz time sampling
+    BVP  id-a-b-c-d*.mat    20 x 20 x T, velocity x/y in [-2, 2] m/s, 10 Hz
+Precomputed DFS is NOT on the Tsinghua mirror ("accessed from our FTP").
 
-CAUTION -- field meanings. Most Widar3.0 code reads a-b-c-d as
-gesture-location-orientation-repetition; one fetched description of the page
-words them differently. Check README_IEEE_DataPort.pdf before trusting the
-mapping below, and note that gesture IDs are known to map to different gestures
-in different collection-date folders.
+GESTURE IDS DEPEND ON THE DATE FOLDER -- use `gesture_name(date, user, id)`.
+DFS FREQUENCY ORDER: get_doppler_spectrum.m stores bins as [0..60, -60..-1],
+not ascending; `load_widar_dfs` re-sorts them.
 """
 
 from __future__ import annotations
@@ -31,8 +31,39 @@ from .csi_reader import CSIRecording, load_csi
 from .matfile import list_variables, load_variables
 
 WIDAR_FS = 1000.0                      # packets per second in Widar3.0 captures
-DFS_FREQS = np.arange(-60, 61, dtype=float)   # 121 bins, Hz
+WIDAR_FC = 5.825e9                     # channel 165 (20 MHz)
+DFS_FREQS = np.arange(-60, 61, dtype=float)                                  # ascending, as returned
+DFS_FREQS_FILE_ORDER = np.r_[0:61, -60:0].astype(float)                      # as stored by the MATLAB
 GESTURES = ["Push&Pull", "Sweep", "Clap", "Slide", "Draw-O (circle)", "Draw-Zigzag"]
+
+_G6V = ["Push&Pull", "Sweep", "Clap", "Draw-O(V)", "Draw-Zigzag(V)", "Draw-N(V)"]
+_G6H = ["Push&Pull", "Sweep", "Clap", "Draw-O(H)", "Draw-Zigzag(H)", "Draw-N(H)"]
+_G9 = ["Push&Pull", "Sweep", "Clap", "Slide", "Draw-O(H)", "Draw-Zigzag(H)", "Draw-N(H)", "Draw-Triangle(H)",
+       "Draw-Rectangle(H)"]
+_SHAPES = ["Slide", "Draw-O(H)", "Draw-Zigzag(H)", "Draw-N(H)", "Draw-Triangle(H)", "Draw-Rectangle(H)"]
+_DIGITS = [f"Draw-{d}" for d in range(1, 10)] + ["Draw-0"]
+# README table: date -> (room, gesture list in ID order 1..n); per-user lists where the README splits them.
+WIDAR_DATES = {
+    "20181109": (1, ["Push&Pull", "Sweep", "Clap", "Slide", "Draw-Zigzag(V)", "Draw-N(V)"]),
+    "20181112": (1, _DIGITS), "20181116": (1, _DIGITS),
+    "20181115": (1, _G6V), "20181117": (2, _G6V), "20181118": (2, _G6V),
+    "20181121": (1, _SHAPES), "20181127": (2, _SHAPES), "20181128": (2, _G6H),
+    "20181130": (1, _G9), "20181204": (2, _G9),
+    "20181205": (2, {"user2": _SHAPES[1:], "user3": _SHAPES}),
+    "20181208": (2, {"user2": _G9[:4], "user3": _G9[:3]}),
+    "20181209": (2, {"user2": _G9[:1], "user6": _G9[:6]}),
+    "20181211": (3, _G9[:6]),
+}
+TORSO_LOCATIONS_M = {1: (1.365, 0.455), 2: (0.455, 0.455), 3: (0.455, 1.365), 4: (1.365, 1.365), 5: (0.91, 0.91),
+                     6: (2.275, 1.365), 7: (2.275, 2.275), 8: (1.365, 2.275)}
+FACE_ORIENTATIONS_DEG = {1: -90, 2: -45, 3: 0, 4: 45, 5: 90}          # 0 = facing the TX at (0, 0)
+
+
+def gesture_name(date: str, user: str, gesture_id: int) -> str:
+    """Map a filename gesture ID to its name for a given collection date (IDs differ by date)."""
+    _, table = WIDAR_DATES[date[:8]]
+    names = table[user] if isinstance(table, dict) else table
+    return names[(gesture_id - 1) % len(names)]          # digit dates use ID 0 for "Draw-0"
 
 _NAME = re.compile(
     r"^(?P<user>[A-Za-z]+\d*)-(?P<a>\d+)-(?P<b>\d+)-(?P<c>\d+)-(?P<d>\d+)(?:-r(?P<rx>\d+))?(?:-.*)?\.(?P<ext>dat|mat)$"
@@ -63,9 +94,17 @@ def widar_dir() -> Path:
     return data_dir() / "widar3"
 
 
-def find_widar_files(kind: str = "dat", root=None) -> list[Path]:
+def find_widar_files(kind: str = "dat", root=None, date: str | None = None) -> list[Path]:
+    """Dataset files under the Widar folder (the reference-code sample data is excluded)."""
     root = Path(root) if root else widar_dir()
-    return sorted(p for p in root.rglob(f"*.{kind}") if _NAME.match(p.name))
+    out = []
+    for p in root.rglob(f"*.{kind}"):
+        if not _NAME.match(p.name) or "DFSExtractionCode" in p.parts or "_downloads" in p.parts:
+            continue
+        if date and date not in p.parts:
+            continue
+        out.append(p)
+    return sorted(out)
 
 
 def load_widar_csi(path) -> CSIRecording:
@@ -88,11 +127,17 @@ def _single_3d_array(path) -> np.ndarray:
     return np.asarray(load_variables(path, names)[names[0]], dtype=float)
 
 
-def load_widar_dfs(path):
-    """DFS profile -> (dfs (6, 121, T), freqs (121,) Hz)."""
+def load_widar_dfs(path, file_order: str = "matlab"):
+    """DFS profile -> (dfs (6, 121, T) with ascending frequency, freqs (121,) Hz).
+
+    file_order="matlab" assumes the order get_doppler_spectrum.m writes, [0..60, -60..-1],
+    and re-sorts it; pass "ascending" if a file turns out to be stored sorted.
+    """
     dfs = _single_3d_array(path)
     if dfs.shape[1] != DFS_FREQS.size and dfs.shape[0] == DFS_FREQS.size:
         dfs = np.transpose(dfs, (1, 0, 2))
+    if file_order == "matlab":
+        dfs = dfs[:, np.argsort(DFS_FREQS_FILE_ORDER), :]
     return dfs, DFS_FREQS
 
 

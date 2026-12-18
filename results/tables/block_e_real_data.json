@@ -1,12 +1,54 @@
 {
   "status": {
-    "signfi": false,
-    "signfi_path": "~\\wifi-csi-data\\signfi\\dataset_lab_276_dl.mat",
-    "widar_dat_files": 0,
+    "signfi": true,
+    "widar_dat_files": 4500,
+    "widar_date": "20181128",
     "data_dir": "~\\wifi-csi-data"
   },
   "1.26": {
-    "status": "no timestamped captures; SignFi has no per-packet timestamps. Add Widar3.0 .dat files to rerun this step."
+    "files": 60,
+    "packets": 85340,
+    "median_ms": 0.9999999999763531,
+    "p5_ms": 0.898950000004106,
+    "p95_ms": 1.125000000001819,
+    "max_ms": 6.8950000000995715,
+    "frac_off_by_more_than_20pct": 0.06495075046904315
   },
-  "checkpoint_e": "PENDING: dataset not downloaded"
+  "1.24": {
+    "csi_shape": [
+      5520,
+      200,
+      30,
+      3
+    ],
+    "csi_var": "csid_lab",
+    "label_var": "label_lab",
+    "n_classes": 276,
+    "source": "~\\wifi-csi-data\\signfi\\dataset_lab_276_dl.mat"
+  },
+  "1.25": {
+    "dead_subcarriers_signfi": [],
+    "coherence_signfi": {
+      "packets": 0.22014040095540238,
+      "subcarriers": 0.22806753404353977,
+      "physical": 0.0
+    },
+    "coherence_widar": {
+      "packets": 0.7703620334164483,
+      "subcarriers": 0.8065721343580082,
+      "physical": 1.0
+    },
+    "widar_raw_slope_std_rad_per_subcarrier": 0.02995950295589254
+  },
+  "1.27": {
+    "signfi": {
+      "instances": 50,
+      "failures": 0
+    },
+    "widar": {
+      "recordings": 50,
+      "failures": 0
+    }
+  },
+  "checkpoint_e": "PASSED"
 }

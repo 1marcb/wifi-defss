@@ -49,6 +49,29 @@ def condition(csi, timestamps, fs_target: float, band: tuple[float, float], fs_o
     return out
 
 
+def coherence_check(csi: np.ndarray) -> dict:
+    """Physical sanity check for real CSI (Section 25.7: sanity checks before trusting anything).
+
+    Real CSI is smooth across subcarriers (coherence bandwidth >> subcarrier spacing
+    indoors) and across consecutive packets (channel coherence time >> packet
+    interval). Correlation of |CSI| between adjacent samples along each axis should
+    be high (~0.9); values near 0.1-0.3 mean the data are not a physical channel
+    (wrong parser, wrong axis order, corrupted file). csi: (T, K, ...) or (N, T, K, ...).
+    """
+    a = np.abs(np.asarray(csi))
+    if a.ndim == 4:                                       # (N, T, K, M): average over instances
+        res = [coherence_check(x) for x in a]
+        return {k: float(np.mean([r[k] for r in res])) for k in res[0]}
+
+    def adj(axis):
+        x = np.moveaxis(a, axis, 0)
+        return float(np.corrcoef(x[:-1].ravel(), x[1:].ravel())[0, 1])
+
+    out = dict(packets=adj(0), subcarriers=adj(1))
+    out["physical"] = float(min(out["packets"], out["subcarriers"]) > 0.6)
+    return out
+
+
 def select_subcarriers(x: np.ndarray, frac: float = 0.3) -> np.ndarray:
     """Section 9.6 variance ranking: indices of the most motion-sensitive subcarriers."""
     v = np.var(x, axis=0)

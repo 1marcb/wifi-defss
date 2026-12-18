@@ -30,7 +30,7 @@ Re-running it is safe: it reuses the environment and only installs what is missi
 # activate (VS Code does this automatically in new terminals)
 & $env:USERPROFILE\venvs\wifi-env\Scripts\Activate.ps1
 
-pytest                                   # 64 tests, ~5 s -- keep them green
+pytest                                   # 69 tests, ~5 s -- keep them green
 python -m experiments.block_c_sanitize   # regenerate one block's figures/tables
 python -m experiments.run_all            # regenerate everything (~5 min)
 jupyter lab notebooks                    # or open the .ipynb files in VS Code
@@ -42,15 +42,9 @@ and select the interpreter `wifi-env` if it is not picked automatically
 
 ## Git
 
-The folder is a git repository with no commits yet. Before the first commit, set your
-identity once:
-
-```powershell
-git config --global user.name  "Your Name"
-git config --global user.email "you@example.com"
-git add -A
-git commit -m "Phase 1: simulation pipeline, Blocks A-H"
-```
+The folder is a git repository on branch `main`, with your git identity configured
+globally on this laptop. There is no remote yet; to publish, create an empty repository on
+GitHub and add it as `origin` (Git for Windows' credential manager asks you to sign in once).
 
 The textbook recommends committing after every step with the step number in the
 message (Section 5.5). `.gitignore` already keeps datasets (`*.mat`, `*.dat`,

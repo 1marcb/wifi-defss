@@ -12,4 +12,4 @@
 | Coherent sources: rank of signal part / MUSIC peaks | 1 / [-32.25000000000001, 55.000000000000014] |
 | Coherent + forward-backward (M = 3) peaks | [-20.000000000000004, 35.000000000000014] |
 | M = 6 resolution thresholds (aperture traded) | uncorrelated, no smoothing (aperture 6): 4 deg; coherent, no smoothing: 30 deg; coherent, forward smoothing m=4 (aperture 4): 6 deg; coherent, forward-backward m=5 (aperture 5): 4 deg |
-| Step 1.42 real three-antenna CSI | PENDING: SignFi not downloaded (docs/datasets.md) |
+| Step 1.42 real three-antenna CSI | Widar3.0 raw, dominant AoA per receiver in deg (40 recordings each): r1 -74 (IQR 3), r2 -13 (IQR 56), r3 +16 (IQR 100), r4 -61 (IQR 1), r5 -45 (IQR 2), r6 +65 (IQR 4). MDL finds 2 sources on every recording; the unstable receivers likely see two comparable paths swapping. SignFi gives one fixed angle (-24, IQR 2) on every instance -- stable, but not evidence of physics given its failed coherence check. All angles uncalibrated (RF-chain offsets), lambda/2 spacing assumed. |

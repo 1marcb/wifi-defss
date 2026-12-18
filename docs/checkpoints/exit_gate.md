@@ -10,10 +10,10 @@ Be honest: a half-passed gate becomes a Phase 3 you cannot debug.
 | B -- Geometry | ✅ passed | ellipses undrawn, period 0.973 zones (`B_geometry.md`) |
 | C -- Sanitization | ✅ passed | RMS-vs-SNR table (`C_sanitize.md`) |
 | D -- Conditioning | ✅ passed | four-panel figure (`D_conditioning.md`) |
-| E -- Real data | ⏳ **pending SignFi** | loaders tested on synthetic v7/v7.3 files |
-| F -- Classification | 🟡 simulation done | five-split table on simulated data; Widar3.0 pending |
-| G -- MUSIC | 🟡 synthetic done | real three-antenna CSI pending SignFi |
-| H -- SpotFi | 🟡 synthetic done | real Intel 5300 heatmap pending SignFi |
+| E -- Real data | ✅ passed | chain ran unchanged on SignFi + Widar3.0, 0 failures (`E_real_data.md`) |
+| F -- Classification | ✅ passed | real Widar3.0: 94.9 % in-domain vs 45.2 % cross-orientation (`F_doppler.md`) |
+| G -- MUSIC | ✅ passed | synthetic + real Widar3.0 (4/6 receivers stable) (`G_music.md`) |
+| H -- SpotFi | ✅ passed | real Intel 5300 heatmap; agrees with MUSIC on r4, r5 (`H_spotfi.md`) |
 
 E is **required before any hardware phase**; G is required for Phase 5.
 
@@ -29,9 +29,10 @@ E is **required before any hardware phase**; G is required for Phase 5.
 8. Why does MUSIC fail on multipath reflections, and what fixes it?
 9. At 80 MHz, what is your range resolution, and what does that imply about imaging a person?
 
-## The buy decision (Section 14.3) -- not yet
+## The buy decision (Section 14.3)
 
-Buy nothing until E passes. Then, one phase at a time, starting with the Phase 2 kit.
+E has passed. Buy one phase at a time, starting with the Phase 2 kit, and only after that
+phase's Tier 1 (authors' data) gate passes at your desk.
 For Phase 3 later, check what this laptop already has:
 
 ```powershell

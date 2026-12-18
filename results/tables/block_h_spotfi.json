@@ -139,6 +139,98 @@
     ]
   },
   "real": {
-    "status": "PENDING: SignFi (Intel 5300 CSI) not downloaded (docs/datasets.md)"
+    "per_receiver": {
+      "r1": {
+        "MUSIC (1.42)": {
+          "median": -74.5,
+          "iqr": 1.875
+        },
+        "SpotFi 15x2": {
+          "median": -54.0,
+          "iqr": 29.25
+        },
+        "SpotFi 15x3+FB": {
+          "median": -37.5,
+          "iqr": 76.975
+        }
+      },
+      "r2": {
+        "MUSIC (1.42)": {
+          "median": -12.875,
+          "iqr": 58.81249999999999
+        },
+        "SpotFi 15x2": {
+          "median": -5.0,
+          "iqr": 4.812500000000001
+        },
+        "SpotFi 15x3+FB": {
+          "median": -12.5,
+          "iqr": 59.175
+        }
+      },
+      "r3": {
+        "MUSIC (1.42)": {
+          "median": 1.5000000000000022,
+          "iqr": 99.62499999999999
+        },
+        "SpotFi 15x2": {
+          "median": -40.33333333333333,
+          "iqr": 86.5
+        },
+        "SpotFi 15x3+FB": {
+          "median": -24.74285714285714,
+          "iqr": 75.0
+        }
+      },
+      "r4": {
+        "MUSIC (1.42)": {
+          "median": -61.0,
+          "iqr": 0.9999999999999929
+        },
+        "SpotFi 15x2": {
+          "median": -61.45,
+          "iqr": 3.999999999999986
+        },
+        "SpotFi 15x3+FB": {
+          "median": -63.54761904761905,
+          "iqr": 3.03125
+        }
+      },
+      "r5": {
+        "MUSIC (1.42)": {
+          "median": -45.25,
+          "iqr": 1.062500000000007
+        },
+        "SpotFi 15x2": {
+          "median": -42.0,
+          "iqr": 3.4642857142857153
+        },
+        "SpotFi 15x3+FB": {
+          "median": 4.75,
+          "iqr": 19.291666666666668
+        }
+      },
+      "r6": {
+        "MUSIC (1.42)": {
+          "median": 65.5,
+          "iqr": 2.062499999999986
+        },
+        "SpotFi 15x2": {
+          "median": 65.2,
+          "iqr": 14.75
+        },
+        "SpotFi 15x3+FB": {
+          "median": 62.8,
+          "iqr": 61.97916666666667
+        }
+      }
+    },
+    "recordings_per_receiver": 20,
+    "spotfi_music_agree": [
+      "r4",
+      "r5"
+    ],
+    "example": "user6-5-4-5-2-r4.dat",
+    "example_mdl_paths": 4
   }
 }

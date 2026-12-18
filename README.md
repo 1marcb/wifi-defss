@@ -15,7 +15,7 @@ only, $0 of hardware** -- 47 steps across eight blocks (A-H).
 powershell -ExecutionPolicy Bypass -File scripts\setup_env.ps1
 
 & $env:USERPROFILE\venvs\wifi-env\Scripts\Activate.ps1
-pytest                              # 64 tests against simulated ground truth (~5 s)
+pytest                              # 69 tests against ground truth (~5 s)
 python -m experiments.run_all       # regenerate every figure and table (~2 min)
 ```
 
@@ -29,15 +29,15 @@ Then open `notebooks/checkpoint_A_ofdm.ipynb` (kernel "Python (wifi-env)") and w
 | B -- Geometry and Fresnel zones | 7 | 1.7-1.12 | ✅ passed |
 | C -- Impairments and phase sanitization | 8 | 1.13-1.18 | ✅ passed |
 | D -- Conditioning and filtering | 9 | 1.19-1.23 | ✅ passed |
-| E -- Real data (SignFi) | 10 | 1.24-1.27 | ⏳ code ready, dataset needed |
-| F -- Doppler and classification | 11 | 1.28-1.34 | 🟡 passed on simulation; Widar3.0 needed for 1.31 |
-| G -- MUSIC | 12 | 1.35-1.42 | 🟡 synthetic passed; real CSI (1.42) needs SignFi |
-| H -- SpotFi | 13 | 1.43-1.47 | 🟡 synthetic passed; real heatmap needs SignFi |
+| E -- Real data (SignFi, Widar3.0) | 10 | 1.24-1.27 | ✅ passed |
+| F -- Doppler and classification | 11 | 1.28-1.34 | ✅ passed (simulation + real Widar3.0) |
+| G -- MUSIC | 12 | 1.35-1.42 | ✅ passed (synthetic + real Intel 5300 CSI) |
+| H -- SpotFi | 13 | 1.43-1.47 | ✅ passed (synthetic + real Intel 5300 CSI) |
 
 Step-by-step detail: [`docs/phase1_tracker.md`](docs/phase1_tracker.md). All numbers:
 [`results/PHASE1_RESULTS.md`](results/PHASE1_RESULTS.md). Checkpoint write-ups:
-[`docs/checkpoints/`](docs/checkpoints/). To finish Phase 1, download the datasets
-([`docs/datasets.md`](docs/datasets.md)) and rerun `experiments.run_all`.
+[`docs/checkpoints/`](docs/checkpoints/). Datasets and how they were obtained:
+[`docs/datasets.md`](docs/datasets.md).
 
 ## Highlights
 
@@ -50,12 +50,14 @@ Step-by-step detail: [`docs/phase1_tracker.md`](docs/phase1_tracker.md). All num
   account of why linear detrending fails first.
 - **Doppler pipeline** tracks true Doppler within 0.37 Hz with the correct sign;
   subcarrier averaging gain measured as K^0.51 (theory sqrt K).
-- **Honest evaluation:** five splits in one table; the leaky random split scores 86-89 %,
-  leave-one-user-out 65-71 % (simulated dataset).
+- **Honest evaluation on real Widar3.0 data:** 94.9 % in-domain, 69.9 % leave-one-location-out,
+  45.2 % leave-one-orientation-out (SVM, 748 gestures) -- the domain-shift gap, measured.
 - **MUSIC** resolves sources 4 deg apart where the 3-element beamformer needs ~50 deg;
   coherent multipath breaks it and forward-backward smoothing repairs it.
 - **SpotFi** 2D MUSIC with the corrected 30 x 32 smoothed matrix; shows that the standard
-  (15 x 2) window cannot separate two paths at the same delay, and how to fix it.
+  (15 x 2) window cannot separate two paths at the same delay, and how to fix it in simulation.
+- **Real data:** a NumPy-2-safe Intel 5300 parser; MUSIC and SpotFi agree on real Widar3.0
+  receivers; SignFi's stored CSI fails a physical coherence check (documented in `docs/datasets.md`).
 
 ## Repository layout
 

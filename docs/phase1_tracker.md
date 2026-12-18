@@ -50,28 +50,28 @@ Checkpoint notes: `docs/checkpoints/`.
 | 1.22 | Butterworth band-passes, plot responses | done | `features/filters.py` | `test_step_1_22_*` |
 | 1.23 | Full chain as one function | done | `features/conditioning.py:condition` | `test_step_1_23_*` |
 
-## Block E -- real data (Ch. 10) -- `io/` -- Checkpoint E: **pending dataset**
+## Block E -- real data (Ch. 10) -- `io/` -- Checkpoint E: **passed** (SignFi + Widar3.0)
 
 | Step | What | Status | Code | Test |
 |---|---|---|---|---|
-| 1.24 | Download SignFi, parse via io/ | ready | `io/signfi.py`, `io/matfile.py` | `test_signfi_*` (v7 and v7.3 files) |
-| 1.25 | Real amplitude and raw phase vs simulation | ready | `experiments/block_e_real_data.py` | -- |
-| 1.26 | Inter-packet interval histogram | ready (needs Widar3.0 .dat) | `io/csi_reader.py`, `io/widar.py` | `test_load_csi_*`, `test_intel_timestamp_*` |
-| 1.27 | Run Blocks C + D on real data | ready | `experiments/block_e_real_data.py` | -- |
+| 1.24 | Download SignFi, parse via io/ | done | `io/signfi.py`, `io/matfile.py` | `test_signfi_*` (v7, v7.3, cache) |
+| 1.25 | Real amplitude and raw phase vs simulation | done (SignFi fails coherence check) | `features/conditioning.py:coherence_check` | -- |
+| 1.26 | Inter-packet interval histogram | done (Widar3.0) | `io/intel5300.py`, `io/widar.py` | `test_intel5300_*`, `test_intel_timestamp_*` |
+| 1.27 | Run Blocks C + D on real data | done (0 failures, both datasets) | `experiments/block_e_real_data.py` | -- |
 
-## Block F -- Doppler and classification (Ch. 11) -- Checkpoint F: **passed on simulation**; Widar3.0 pending
+## Block F -- Doppler and classification (Ch. 11) -- Checkpoint F: **passed** (simulation + real Widar3.0)
 
 | Step | What | Status | Code | Test |
 |---|---|---|---|---|
 | 1.28 | STFT with configurable window/overlap | done | `features/stft.py` | `test_step_1_28_*` (== scipy) |
 | 1.29 | Doppler spectrogram, subcarrier averaging | done | `features/doppler.py:dfs_profile, dfs_pipeline` | `test_step_1_29_*` |
 | 1.30 | Averaging gain ~ sqrt(K) | done | `features/doppler.py:deflection_snr` | `test_step_1_30_*` |
-| 1.31 | Validate vs Widar3.0 shipped DFS | ready | `dfs_similarity`, `io/widar.py` | `test_step_1_31_*`, `test_widar_*` |
+| 1.31 | Validate vs Widar3.0 DFS | done (vs port of authors' code; shipped DFS only on their FTP) | `features/doppler.py:widar_reference_dfs` | `test_widar_reference_dfs_*` |
 | 1.32 | Feature extractor | done | `features/activity_features.py` | `test_step_1_32_*` |
-| 1.33 | SVM + random forest, confusion matrices | done (simulated data) | `models/classifiers.py` | `test_all_five_splits_*` |
-| 1.34 | All five splits in one table | done (simulated data) | `models/evaluation.py` | `test_step_1_34_*` |
+| 1.33 | SVM + random forest, confusion matrices | done (simulated + real) | `models/classifiers.py` | `test_all_five_splits_*` |
+| 1.34 | All five splits in one table | done (simulated; real: 4 splits possible from one date) | `models/evaluation.py` | `test_step_1_34_*` |
 
-## Block G -- MUSIC (Ch. 12) -- `array/` -- Checkpoint G: **synthetic passed**; real-data pending
+## Block G -- MUSIC (Ch. 12) -- `array/` -- Checkpoint G: **passed** (synthetic + real)
 
 | Step | What | Status | Code | Test |
 |---|---|---|---|---|
@@ -82,9 +82,9 @@ Checkpoint notes: `docs/checkpoints/`.
 | 1.39 | SNR / snapshot / resolution characterisation | done | `experiments/block_g_music.py` | `test_step_1_39_*` |
 | 1.40 | Coherent sources break MUSIC | done | `sim/array_sim.py` (coherent=True) | `test_step_1_40_*` |
 | 1.41 | Spatial + forward-backward smoothing | done | `array/smoothing.py` | `test_step_1_40_*`, `test_step_1_41_*` |
-| 1.42 | MUSIC on real three-antenna CSI | ready | `experiments/block_g_music.py:step_1_42_real` | -- |
+| 1.42 | MUSIC on real three-antenna CSI | done (Widar3.0; 4/6 receivers stable) | `experiments/block_g_music.py:step_1_42_real` | -- |
 
-## Block H -- SpotFi (Ch. 13) -- `array/spotfi.py` -- Checkpoint H: **synthetic passed**; real-data pending
+## Block H -- SpotFi (Ch. 13) -- `array/spotfi.py` -- Checkpoint H: **passed** (synthetic + real)
 
 | Step | What | Status | Code | Test |
 |---|---|---|---|---|
@@ -93,13 +93,11 @@ Checkpoint notes: `docs/checkpoints/`.
 | 1.45 | 2D MUSIC heatmap | done | `spotfi_music` | `test_step_1_45_*` |
 | 1.46 | Ambiguity resolution (both directions) | done | `spotfi_music(..., n_ant_win=3, forward_backward=True)` | `test_step_1_46_*` |
 | 1.47 | Peak clustering + direct-path likelihood | done | `cluster_peaks`, `direct_path_likelihood` | `test_step_1_47_*` |
-| CP-H | 2D heatmap from real Intel 5300 CSI | ready | `experiments/block_h_spotfi.py:step_real_heatmap` | -- |
+| CP-H | 2D heatmap from real Intel 5300 CSI | done (Widar3.0; agrees with MUSIC on r4, r5) | `experiments/block_h_spotfi.py:step_real_heatmap` | -- |
 
 ## What is left to finish Phase 1
 
-1. Download SignFi `dataset_lab_276_dl.mat` -> run `python -m experiments.run_all`
-   (closes Checkpoint E, Step 1.42 and Checkpoint H).
-2. Download one Widar3.0 date folder (raw CSI + DFS) -> closes Steps 1.26 and 1.31, and
-   lets you rerun Steps 1.33-1.34 on real data.
-3. Step 1.35 on paper, and the Chapter 14 self-assessment questions without notes
-   (`docs/checkpoints/exit_gate.md`).
+1. Step 1.35 on paper (derive the steering vector yourself), then the Chapter 14
+   self-assessment questions without notes (`docs/checkpoints/exit_gate.md`).
+2. Optional depth: download a multi-user Widar3.0 date (e.g. 20181109) for leave-one-user-out on
+   real data; check MATLAB campus access for the `matlab/` cross-checks.

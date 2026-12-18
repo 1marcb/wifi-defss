@@ -26,6 +26,17 @@ def test_signfi_v7_mat_loads_to_canonical_layout(tmp_path, rng):
     assert d.csi_var == "csid_lab" and d.labels.tolist() == [1, 2, 3, 4]
 
 
+def test_signfi_cache_is_memory_mapped_and_identical(tmp_path, rng):
+    arr = _signfi_array(rng, n=3)
+    p = tmp_path / "dataset_lab_276_dl.mat"
+    savemat(p, {"csid_lab": arr, "label_lab": np.arange(3)[:, None]})
+    first = load_signfi(p)                                   # parses the .mat, writes the cache
+    second = load_signfi(p)                                  # memory-maps the cache
+    assert isinstance(second.csi, np.memmap) and second.csi.flags.c_contiguous
+    np.testing.assert_array_equal(np.asarray(second.csi), first.csi)
+    assert second.csi_var == "csid_lab" and second.labels.tolist() == [0, 1, 2]
+
+
 def test_signfi_v73_hdf5_mat_loads(tmp_path, rng):
     """MATLAB v7.3 = HDF5: axes reversed, complex as a ('real','imag') compound."""
     arr = _signfi_array(rng, n=3)
@@ -67,6 +78,23 @@ def test_widar_dfs_loader(tmp_path, rng):
     assert dfs.shape == (6, 121, 40) and freqs[0] == -60 and freqs[-1] == 60
 
 
+def test_widar_dfs_matlab_bin_order_is_resorted(tmp_path):
+    from wifi_sensing.io.widar import DFS_FREQS, DFS_FREQS_FILE_ORDER
+    stored = np.broadcast_to(DFS_FREQS_FILE_ORDER[None, :, None], (6, 121, 5)).copy()   # value = its frequency
+    p = tmp_path / "user1-1-1-1-1.mat"
+    savemat(p, {"doppler_spectrum": stored})
+    dfs, freqs = load_widar_dfs(p)
+    np.testing.assert_array_equal(dfs[0, :, 0], DFS_FREQS)
+
+
+def test_gesture_ids_depend_on_date():
+    from wifi_sensing.io import gesture_name
+    assert gesture_name("20181128", "user6", 4) == "Draw-O(H)"
+    assert gesture_name("20181109", "user1", 4) == "Slide"
+    assert gesture_name("20181112", "user1", 0) == "Draw-0"
+    assert gesture_name("20181208", "user3", 3) == "Clap"
+
+
 def test_intel_timestamp_unwrap_and_cleaning():
     period = 2**32 * 1e-6
     ts = np.array([period - 0.002, period - 0.001, 0.0005, 0.0015])
@@ -88,7 +116,7 @@ def test_load_csi_converts_csikit_frames(monkeypatch, rng):
             return data
 
     monkeypatch.setattr("CSIKit.reader.get_reader", lambda path: IWLBeamformReader())
-    rec = csi_reader.load_csi("fake.dat")
+    rec = csi_reader.load_csi("fake.csv")                    # non-.dat path -> CSIKit branch
     assert rec.csi.shape == (4, 30, 3)
     assert rec.meta["dropped_shape_mismatch"] == 1
     assert np.all(np.diff(rec.timestamps) > 0)

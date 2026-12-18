@@ -11,8 +11,9 @@ activity_features  Step 1.32  torso frequency, bandwidth, energy, asymmetry, dur
 """
 
 from .activity_features import FEATURE_NAMES, extract_features, window_frames
-from .conditioning import ConditioningStages, condition, select_subcarriers
-from .doppler import deflection_snr, dfs_pipeline, dfs_profile, dfs_similarity, doppler_from_path, ridge_frequency
+from .conditioning import ConditioningStages, coherence_check, condition, select_subcarriers
+from .doppler import (deflection_snr, dfs_pipeline, dfs_profile, dfs_similarity, doppler_from_path, ridge_frequency,
+                      widar_reference_dfs)
 from .filters import BANDS, bandpass, decimate_to, design_bandpass, frequency_response, highpass, settling_time
 from .hampel import hampel, hampel_complex
 from .resample import interpacket_intervals, resample_uniform
@@ -21,8 +22,9 @@ from .stft import STFT_PRESETS, spectrogram, stft
 
 __all__ = [
     "FEATURE_NAMES", "extract_features", "window_frames",
-    "ConditioningStages", "condition", "select_subcarriers",
+    "ConditioningStages", "coherence_check", "condition", "select_subcarriers",
     "deflection_snr", "dfs_pipeline", "dfs_profile", "dfs_similarity", "doppler_from_path", "ridge_frequency",
+    "widar_reference_dfs",
     "BANDS", "bandpass", "decimate_to", "design_bandpass", "frequency_response", "highpass", "settling_time",
     "hampel", "hampel_complex", "interpacket_intervals", "resample_uniform",
     "highpass_remove_static", "mean_subtract", "pca_remove_static",

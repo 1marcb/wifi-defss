@@ -35,14 +35,24 @@ def dfs_profile(csi_sanitised: np.ndarray, fs: float, nperseg: int = 256, noverl
     return f[keep], t, S[keep]
 
 
+def select_reference_antenna(csi: np.ndarray) -> int:
+    """WiDance rule (used by Widar3.0): the antenna with the highest mean(|H|)/std(|H|) is the
+    most stable, so it makes the best conjugate-multiplication reference."""
+    amp = np.abs(csi)
+    return int(np.argmax((amp.mean(0) / (amp.std(0, ddof=1) + 1e-12)).mean(0)))
+
+
 def dfs_pipeline(csi: np.ndarray, timestamps: np.ndarray, fs: float, band=(2.0, 80.0), nperseg: int = 128,
-                 noverlap: int | None = None, fmax: float = 80.0, method: str = "ratio", ref: int = 1):
+                 noverlap: int | None = None, fmax: float = 80.0, method: str = "ratio", ref: int | str = 1):
     """End-to-end DFS from raw multi-antenna CSI (T, K, M) with irregular timestamps.
 
     method = "ratio"      : q = H_0 / H_ref (preserves Doppler sign to first order)
              "conj"       : amplitude-unbalanced conjugate multiplication, averaged over
                             the non-reference antennas
+    ref    = antenna index, or "auto" for the WiDance stability rule.
     """
+    if ref == "auto":
+        ref = select_reference_antenna(csi)
     if method == "ratio":
         z = sanitize_ratio(csi, num=0 if ref != 0 else 1, den=ref)            # (T, K)
     elif method == "conj":
@@ -55,6 +65,69 @@ def dfs_pipeline(csi: np.ndarray, timestamps: np.ndarray, fs: float, band=(2.0, 
     z_h, _ = hampel_complex(z_u, window=11, n_sigma=3.0)
     z_b = bandpass(z_h, fs, band[0], band[1], order=4)                        # removes static (DC) too
     return dfs_profile(z_b, fs, nperseg, noverlap, fmax)
+
+
+def widar_reference_dfs(csi: np.ndarray, fs: float = 1000.0, fmax: int = 60):
+    """Line-by-line Python port of Widar3.0's get_doppler_spectrum.m ('stft' method), one receiver.
+
+    csi: (T, 30, M) complex, packets in arrival order (the reference code uses packet
+    index as time and does NOT resample). Steps, as in the MATLAB:
+      1. reference antenna = argmax over antennas of mean(|H|) / std(|H|)      [WiDance]
+      2. amplitude adjust: |H| - alpha (alpha = min non-zero |H| per column);
+         reference |H| + beta, beta = 1000 * mean(alpha)                    [IndoTrack]
+      3. conjugate multiply, drop the reference antenna's 30 columns
+      4. causal Butterworth: low-pass order 6 @ 60 Hz, high-pass order 3 @ 2 Hz (lfilter, like `filter`)
+      5. project onto the first principal component
+      6. tfrsp spectrogram: Gaussian window (K = 0.005) of round(fs/4 + 1) odd samples,
+         hop 1, N = fs FFT bins (1 Hz), per-frame window normalisation
+      7. keep |f| <= fmax, normalise every time column to sum 1
+    Returns (freqs (2*fmax+1,) ascending, S (2*fmax+1, T)). The MATLAB stores bins in
+    the order [0..fmax, -fmax..-1]; we return them sorted. Not cross-checked against a
+    MATLAB run (no licence here) -- port verified by reading, not by execution.
+    """
+    from scipy.signal import butter, lfilter
+
+    T, K, M = csi.shape
+    X = np.transpose(csi, (0, 2, 1)).reshape(T, M * K)                # antenna-major, as csi_get_all.m
+    amp = np.abs(X)
+    ratio = amp.mean(0) / amp.std(0, ddof=1)
+    idx = int(np.argmax(ratio.reshape(M, K).mean(1)))
+    ref = np.tile(X[:, idx * K:(idx + 1) * K], (1, M))
+    alphas = np.array([a[a != 0].min() if np.any(a != 0) else 0.0 for a in amp.T])
+    adj = np.abs(amp - alphas[None, :]) * np.exp(1j * np.angle(X))
+    beta = 1000 * alphas.mean()
+    ref_adj = (np.abs(ref) + beta) * np.exp(1j * np.angle(ref))
+    cm = adj * np.conj(ref_adj)
+    cm = np.delete(cm, np.s_[idx * K:(idx + 1) * K], axis=1)
+    half = fs / 2
+    lb, la = butter(6, 60 / half, "low")
+    hb, ha = butter(3, 2 / half, "high")
+    cm = lfilter(hb, ha, lfilter(lb, la, cm, axis=0), axis=0)
+    Xc = cm - cm.mean(0)
+    _, _, Vh = np.linalg.svd(Xc, full_matrices=False)
+    x = cm @ Vh[0].conj()                                              # MATLAB: conj_mult * pca_coef(:,1)
+
+    wlen = int(round(fs / 4 + 1))
+    wlen += (wlen % 2 == 0)
+    Lh = wlen // 2
+    h = np.exp(np.log(0.005) * np.linspace(-1, 1, wlen) ** 2)
+    N = int(fs)
+    xp = np.concatenate([np.zeros(Lh, complex), x, np.zeros(Lh, complex)])
+    valid = np.concatenate([np.zeros(Lh), np.ones(T), np.zeros(Lh)])
+    S = np.empty((2 * fmax + 1, T))
+    keep = np.r_[0:fmax + 1, N - fmax:N]                                # MATLAB order [0..fmax, -fmax..-1]
+    for s in range(0, T, 512):                                           # chunk over time instants
+        t_idx = np.arange(s, min(s + 512, T))
+        seg = xp[t_idx[:, None] + np.arange(wlen)[None, :]]
+        vm = valid[t_idx[:, None] + np.arange(wlen)[None, :]]
+        w = h[None, :] * vm
+        frames = seg * w / np.sqrt(np.sum(w**2, axis=1, keepdims=True))
+        F = np.abs(np.fft.fft(frames, n=N, axis=1)) ** 2
+        S[:, t_idx] = F[:, keep].T
+    S = S / S.sum(axis=0, keepdims=True)
+    freqs = np.r_[0:fmax + 1, -fmax:0].astype(float)
+    order = np.argsort(freqs)
+    return freqs[order], S[order]
 
 
 def doppler_from_path(d: np.ndarray, fs: float, lam: float) -> np.ndarray:

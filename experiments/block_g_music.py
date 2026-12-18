@@ -157,23 +157,70 @@ def step_1_40_1_41_coherent(seed: int = 2):
     return fig, dict(peaks=peaks, coherent_signal_rank=rank_coh, m6_resolution_threshold_deg=thresholds)
 
 
-def step_1_42_real(n_instances: int = 200):
-    """MUSIC on the real three-antenna CSI inside SignFi (needs the dataset)."""
-    if not signfi_path("lab_276_dl").exists():
-        return None, dict(status="PENDING: SignFi not downloaded (docs/datasets.md)")
-    d = load_signfi()
-    peaks = []
-    for i in range(min(n_instances, d.csi.shape[0])):
-        X = d.csi[i].astype(complex).transpose(2, 0, 1).reshape(3, -1)   # snapshots = packets x subcarriers
-        R = spatial_smooth(sample_covariance(X), 3, forward_backward=True)
-        th, P = music_spectrum(R, n_sources=1)
-        peaks.append(find_doa_peaks(th, P, 1)[0])
-    peaks = np.array(peaks)
-    fig, ax = plt.subplots(figsize=(6, 3))
-    ax.hist(peaks, bins=60)
-    ax.set(xlabel="dominant AoA (deg, uncalibrated)", ylabel="instances", title="Step 1.42: MUSIC on real SignFi CSI")
-    return fig, dict(instances=int(peaks.size), median_deg=float(np.median(peaks)), iqr_deg=float(np.subtract(*np.percentile(peaks, [75, 25]))),
-                     note="Intel 5300 RF chains have unknown per-antenna phase offsets: absolute AoA is biased until calibrated")
+def dominant_aoa(csi: np.ndarray, forward_backward: bool = False):
+    """MUSIC dominant angle from (T, 30, 3) CSI. Snapshots = every (packet, subcarrier) pair.
+
+    Shared clock impairments multiply all antennas by the same phasor, which cancels
+    in x x^H -- so no sanitisation is needed for the covariance. Per-RF-chain phase
+    offsets do NOT cancel: the absolute angle is biased until calibrated (Phase 5).
+    Forward-backward averaging is OFF by default on real data: it assumes a
+    conjugate-symmetric array, which uncalibrated RF-chain offsets break. On Widar
+    20181128 it changed nothing on the stable receivers and did not stabilise the
+    bimodal ones, so the simpler estimator is used.
+    """
+    X = np.asarray(csi, complex).transpose(2, 0, 1).reshape(csi.shape[2], -1)
+    R = sample_covariance(X)
+    if forward_backward:
+        R = spatial_smooth(R, csi.shape[2], forward_backward=True)
+    w = np.linalg.eigvalsh(R)
+    th, P = music_spectrum(R, n_sources=1)
+    pk = find_doa_peaks(th, P, 1)
+    # No interior peak: the spectrum rises to endfire (+/-90 deg). Report the edge, flagged by the caller.
+    ang = float(pk[0]) if pk.size else float(np.rad2deg(th[np.argmax(P)]))
+    return ang, mdl_order(w, X.shape[1]), th, P
+
+
+def _iqr(x):
+    return float(np.subtract(*np.percentile(x, [75, 25])))
+
+
+def step_1_42_real(per_receiver: int = 40, seed: int = 0):
+    """MUSIC on real three-antenna Intel 5300 CSI: Widar3.0 raw captures (+ SignFi for contrast)."""
+    from wifi_sensing.io import find_widar_files, load_widar_csi, parse_widar_filename
+    files = find_widar_files("dat", date="20181128")
+    if not files:
+        return None, dict(status="PENDING: Widar3.0 raw captures not downloaded (docs/datasets.md)")
+    rng = np.random.default_rng(seed)
+    by_rx = {}
+    for f in files:
+        by_rx.setdefault(parse_widar_filename(f.name).receiver, []).append(f)
+    out, spectra = {}, {}
+    for rx in sorted(by_rx):
+        pick = rng.choice(len(by_rx[rx]), min(per_receiver, len(by_rx[rx])), replace=False)
+        ang, order = [], []
+        for i in pick:
+            a, L, th, P = dominant_aoa(load_widar_csi(by_rx[rx][i]).csi)
+            ang.append(a); order.append(L)
+        out[f"r{rx}"] = dict(median_deg=float(np.median(ang)), iqr_deg=_iqr(ang),
+                             endfire_frac=float(np.mean(np.abs(ang) >= 89.5)),
+                             mdl_counts={int(k): int(v) for k, v in zip(*np.unique(order, return_counts=True))})
+        spectra[rx] = (th, P, np.array(ang))
+    signfi = None
+    if signfi_path("lab_276_dl").exists():
+        d = load_signfi()
+        sa = [dominant_aoa(np.asarray(d.csi[i]))[0] for i in rng.choice(d.csi.shape[0], 200, replace=False)]
+        signfi = dict(median_deg=float(np.median(sa)), iqr_deg=_iqr(sa), endfire_frac=float(np.mean(np.abs(sa) >= 89.5)))
+    fig, axs = plt.subplots(1, 2, figsize=(12, 3.4))
+    for rx, (th, P, ang) in spectra.items():
+        axs[0].plot(np.rad2deg(th), P, lw=1, label=f"r{rx} (one recording)")
+        axs[1].hist(ang, bins=np.arange(-90, 91, 3), alpha=0.6, label=f"r{rx}")
+    axs[0].set(xlabel="angle (deg, uncalibrated)", ylabel="dB", ylim=(-30, 1), title="MUSIC pseudo-spectra, six receivers")
+    axs[0].legend(fontsize=6)
+    axs[1].set(xlabel="dominant AoA (deg)", ylabel="recordings", title=f"stability across {per_receiver} recordings per receiver")
+    axs[1].legend(fontsize=6)
+    fig.suptitle("Step 1.42: MUSIC on real three-antenna Intel 5300 CSI (Widar3.0 20181128)")
+    return fig, dict(widar=out, signfi_contrast=signfi, antenna_spacing="assumed lambda/2 (not documented)",
+                     note="angles are uncalibrated: per-RF-chain phase offsets bias them until Phase 5 calibration")
 
 
 def run_all():
@@ -190,6 +237,17 @@ def run_all():
         print(f"Step {name}: {m[name]}")
     b, c, r = m["1.36-1.38"], m["1.39"], m["1.40-1.41"]
     thr = "; ".join(f"{k}: {v:g} deg" for k, v in r["m6_resolution_threshold_deg"].items())
+    g42 = m["1.42"]
+    if "status" in g42:
+        real_line = g42["status"]
+    else:
+        per = ", ".join(f"{k} {v['median_deg']:+.0f} (IQR {v['iqr_deg']:.0f})" for k, v in g42["widar"].items())
+        sc = g42["signfi_contrast"]
+        real_line = (f"Widar3.0 raw, dominant AoA per receiver in deg (40 recordings each): {per}. MDL finds 2 "
+                     "sources on every recording; the unstable receivers likely see two comparable paths swapping. "
+                     + (f"SignFi gives one fixed angle ({sc['median_deg']:+.0f}, IQR {sc['iqr_deg']:.0f}) on every "
+                        "instance -- stable, but not evidence of physics given its failed coherence check. " if sc else "")
+                     + "All angles uncalibrated (RF-chain offsets), lambda/2 spacing assumed.")
     md = f"""
 ## Block G -- MUSIC
 
@@ -205,7 +263,7 @@ def run_all():
 | Coherent sources: rank of signal part / MUSIC peaks | {r['coherent_signal_rank']} / {r['peaks']['coherent (s2 = 0.8 e^{j1.1} s1)']} |
 | Coherent + forward-backward (M = 3) peaks | {r['peaks']['coherent + forward-backward (M=3)']} |
 | M = 6 resolution thresholds (aperture traded) | {thr} |
-| Step 1.42 real three-antenna CSI | {m['1.42'].get('status', f"{m['1.42'].get('instances')} instances, median {m['1.42'].get('median_deg', 0):.1f} deg (uncalibrated)")} |
+| Step 1.42 real three-antenna CSI | {real_line} |
 """
     write_metrics(BLOCK, m, md)
     return m
