@@ -1,0 +1,20 @@
+# Phase 1 environment (textbook Listing 3.2 / 5.1).
+# Install with:  pip install -r requirements.txt   (or run scripts/setup_env.ps1)
+# Exact versions that were tested live in requirements-lock.txt.
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+scikit-learn>=1.4
+h5py>=3.10
+csikit>=2.3
+pytest>=8
+jupyter>=1.0
+ipykernel>=6
+nbformat>=5.9
+nbconvert>=7
+# The package itself, in editable mode, so `import wifi_sensing` works everywhere.
+-e .
+
+# Later phases (install when you reach them):
+#   torch     -> Phase 6   (pip install -e .[ml])
+#   pyserial  -> Phase 4   (pip install -e .[hw])

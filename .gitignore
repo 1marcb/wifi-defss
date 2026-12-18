@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Virtual environments (ours lives outside the repo, but just in case)
+.venv/
+venv/
+wifi-env/
+
+# Datasets and captures: never commit raw data. Keep it in WIFI_CSI_DATA
+# (default %USERPROFILE%\wifi-csi-data), outside OneDrive.
+data/
+*.mat
+*.dat
+*.pcap
+*.npy
+*.npz
+
+# Reference material that is not ours to redistribute
+docs/*.pdf
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini

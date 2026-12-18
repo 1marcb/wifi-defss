@@ -1,0 +1,174 @@
+{
+  "1.28": {
+    "max_abs_diff_vs_scipy": 0.0
+  },
+  "1.29": {
+    "median_abs_err_hz": 0.37282595108979955,
+    "p90_abs_err_hz": 0.7331907288427111,
+    "sign_agreement": 1.0,
+    "freq_resolution_hz": 1.5625
+  },
+  "1.30": {
+    "K": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      30
+    ],
+    "snr": [
+      6.982714089503543,
+      10.331305588551604,
+      14.69855240635366,
+      20.721315105342036,
+      29.330849092401184,
+      39.86845564976255
+    ],
+    "loglog_slope": 0.5091157110719108
+  },
+  "1.31": {
+    "status": "PENDING: needs Widar3.0 raw .dat and matching DFS .mat files in data_dir/widar3"
+  },
+  "dataset": {
+    "windows": 1728,
+    "recordings": 432,
+    "features": 22,
+    "classes": [
+      "empty",
+      "walk",
+      "push_pull",
+      "sweep",
+      "clap",
+      "circle"
+    ]
+  },
+  "1.34": {
+    "SVM (RBF)": [
+      {
+        "split": "Random over frames (leaky)",
+        "acc": 0.8639825751863952,
+        "acc_std": 0.02526657335374483,
+        "f1": 0.8631593688793651,
+        "worst": "sweep",
+        "worst_recall": 0.7222222222222222
+      },
+      {
+        "split": "Leave-one-session-out",
+        "acc": 0.826388888888889,
+        "acc_std": 0.024286947241824387,
+        "f1": 0.8225331737995617,
+        "worst": "sweep",
+        "worst_recall": 0.625
+      },
+      {
+        "split": "Leave-one-user-out",
+        "acc": 0.7060185185185185,
+        "acc_std": 0.03893261155452351,
+        "f1": 0.6853870291570597,
+        "worst": "circle",
+        "worst_recall": 0.3888888888888889
+      },
+      {
+        "split": "Leave-one-room-out",
+        "acc": 0.7488425925925926,
+        "acc_std": 0.04714926053719602,
+        "f1": 0.7430280824274066,
+        "worst": "sweep",
+        "worst_recall": 0.4826388888888889
+      },
+      {
+        "split": "Leave-one-orientation-out",
+        "acc": 0.7471064814814815,
+        "acc_std": 0.12250352334943142,
+        "f1": 0.7109658047446793,
+        "worst": "sweep",
+        "worst_recall": 0.4479166666666667
+      }
+    ],
+    "Random forest": [
+      {
+        "split": "Random over frames (leaky)",
+        "acc": 0.8929245203987601,
+        "acc_std": 0.01254385096116529,
+        "f1": 0.8929293461409664,
+        "worst": "sweep",
+        "worst_recall": 0.78125
+      },
+      {
+        "split": "Leave-one-session-out",
+        "acc": 0.8138888888888889,
+        "acc_std": 0.03449841062495704,
+        "f1": 0.8112644353258078,
+        "worst": "sweep",
+        "worst_recall": 0.625
+      },
+      {
+        "split": "Leave-one-user-out",
+        "acc": 0.6539351851851852,
+        "acc_std": 0.06122236646036197,
+        "f1": 0.6298036952490653,
+        "worst": "circle",
+        "worst_recall": 0.16666666666666666
+      },
+      {
+        "split": "Leave-one-room-out",
+        "acc": 0.7303240740740741,
+        "acc_std": 0.04992304820877245,
+        "f1": 0.7217678959749542,
+        "worst": "sweep",
+        "worst_recall": 0.3854166666666667
+      },
+      {
+        "split": "Leave-one-orientation-out",
+        "acc": 0.7019675925925926,
+        "acc_std": 0.13037540721475388,
+        "f1": 0.6641272719304177,
+        "worst": "sweep",
+        "worst_recall": 0.3611111111111111
+      }
+    ],
+    "Majority class": [
+      {
+        "split": "Random over frames (leaky)",
+        "acc": 0.1435184719778839,
+        "acc_std": 0.005366684038255049,
+        "f1": 0.041828922696168516,
+        "worst": "walk",
+        "worst_recall": 0.0
+      },
+      {
+        "split": "Leave-one-session-out",
+        "acc": 0.16666666666666666,
+        "acc_std": 0.0,
+        "f1": 0.047619047619047616,
+        "worst": "walk",
+        "worst_recall": 0.0
+      },
+      {
+        "split": "Leave-one-user-out",
+        "acc": 0.16666666666666666,
+        "acc_std": 0.0,
+        "f1": 0.047619047619047616,
+        "worst": "walk",
+        "worst_recall": 0.0
+      },
+      {
+        "split": "Leave-one-room-out",
+        "acc": 0.16666666666666666,
+        "acc_std": 0.0,
+        "f1": 0.047619047619047616,
+        "worst": "walk",
+        "worst_recall": 0.0
+      },
+      {
+        "split": "Leave-one-orientation-out",
+        "acc": 0.16666666666666666,
+        "acc_std": 0.0,
+        "f1": 0.047619047619047616,
+        "worst": "walk",
+        "worst_recall": 0.0
+      }
+    ]
+  }
+}

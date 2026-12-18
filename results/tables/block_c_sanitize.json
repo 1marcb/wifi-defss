@@ -1,0 +1,148 @@
+{
+  "1.13-1.14": {
+    "slope_std_rad_per_bin": 0.25060753653783385
+  },
+  "1.15": {
+    "max_impairment_difference": 5.551115123125783e-16
+  },
+  "1.16": {
+    "linear": 9.637861359750624e-16,
+    "conjugate": 0.0,
+    "ratio": 3.14018491736755e-17
+  },
+  "1.17": {
+    "0": {
+      "raw": 1.7964820458775663,
+      "linear (Listing 8.1 as printed)": 1.7864858620577646,
+      "linear (8.4-8.6, centred k)": 1.263965786715414,
+      "linear (least squares)": 1.1608831230321082,
+      "conjugate": 1.2041794712882523,
+      "ratio": 1.2041794712882523,
+      "linear vs RAW clean (ToF lost)": 1.2367677740659893
+    },
+    "5": {
+      "raw": 1.7894334627718542,
+      "linear (Listing 8.1 as printed)": 1.7444305311799773,
+      "linear (8.4-8.6, centred k)": 0.49582403099058914,
+      "linear (least squares)": 0.44798986134578944,
+      "conjugate": 0.6816717537134656,
+      "ratio": 0.6816717537134656,
+      "linear vs RAW clean (ToF lost)": 0.6695150183902145
+    },
+    "10": {
+      "raw": 1.7903684057137945,
+      "linear (Listing 8.1 as printed)": 1.7607424661597963,
+      "linear (8.4-8.6, centred k)": 0.22155001633899718,
+      "linear (least squares)": 0.2061684239646096,
+      "conjugate": 0.34263486662705367,
+      "ratio": 0.34263486662705367,
+      "linear vs RAW clean (ToF lost)": 0.543716402792563
+    },
+    "15": {
+      "raw": 1.7998935585714335,
+      "linear (Listing 8.1 as printed)": 1.748515754346014,
+      "linear (8.4-8.6, centred k)": 0.12226930288713156,
+      "linear (least squares)": 0.11385754140182462,
+      "conjugate": 0.18793879053538914,
+      "ratio": 0.18793879053538914,
+      "linear vs RAW clean (ToF lost)": 0.5158331231897038
+    },
+    "20": {
+      "raw": 1.796270987214577,
+      "linear (Listing 8.1 as printed)": 1.7602318502996397,
+      "linear (8.4-8.6, centred k)": 0.06895169653863445,
+      "linear (least squares)": 0.0639896926026833,
+      "conjugate": 0.10524073491767501,
+      "ratio": 0.10524073491767501,
+      "linear vs RAW clean (ToF lost)": 0.5071628682353838
+    },
+    "25": {
+      "raw": 1.7960225296284142,
+      "linear (Listing 8.1 as printed)": 1.7660345151441135,
+      "linear (8.4-8.6, centred k)": 0.038521455590716944,
+      "linear (least squares)": 0.035686340548017,
+      "conjugate": 0.05869483861527325,
+      "ratio": 0.05869483861527325,
+      "linear vs RAW clean (ToF lost)": 0.5043738136479498
+    },
+    "30": {
+      "raw": 1.7877674560638017,
+      "linear (Listing 8.1 as printed)": 1.757685702819862,
+      "linear (8.4-8.6, centred k)": 0.0218580847054537,
+      "linear (least squares)": 0.020327682501036413,
+      "conjugate": 0.03322562043802206,
+      "ratio": 0.03322562043802206,
+      "linear vs RAW clean (ToF lost)": 0.5035202364557307
+    }
+  },
+  "1.17_sto": {
+    "1": {
+      "linear (least squares)": 0.20730773890821313,
+      "conjugate / ratio": 0.3454266936197373
+    },
+    "3": {
+      "linear (least squares)": 0.20577624936040242,
+      "conjugate / ratio": 0.3431655683523466
+    },
+    "6": {
+      "linear (least squares)": 0.3989568198755828,
+      "conjugate / ratio": 0.3441616284113972
+    },
+    "10": {
+      "linear (least squares)": 0.6643169590338154,
+      "conjugate / ratio": 0.34556491853271537
+    }
+  },
+  "1.18": {
+    "best_subcarrier": 29,
+    "arc_gain_best": 1.1101759861415097,
+    "arc_gain_median": 1.0674168660627057,
+    "arc_gain_min": 1.0428737349772543,
+    "z_arc_deg": 36.029210776288195,
+    "corr_log_gain_vs_log_S2": -0.9999742311349442,
+    "phase_swing_gain_median": 1.8949883719661538,
+    "circle_fit_rms": 4.139197171516213e-06,
+    "analytic_sweep": [
+      {
+        "rho": 1.1,
+        "best": 8.115723041757741,
+        "median": 0.09838071465155386
+      },
+      {
+        "rho": 1.25,
+        "best": 6.078676262737203,
+        "median": 0.22694330294727305
+      },
+      {
+        "rho": 1.5,
+        "best": 4.249120156780405,
+        "median": 0.3961926546146982
+      },
+      {
+        "rho": 2.0,
+        "best": 2.818673922651672,
+        "median": 0.6133746627141825
+      },
+      {
+        "rho": 3.0,
+        "best": 1.9513446475300378,
+        "median": 0.8098494944287691
+      },
+      {
+        "rho": 5.0,
+        "best": 1.4843858079080408,
+        "median": 0.9276842072401907
+      },
+      {
+        "rho": 10.0,
+        "best": 1.217136288756653,
+        "median": 0.9814860357975521
+      },
+      {
+        "rho": 30.0,
+        "best": 1.0676730908437078,
+        "median": 0.9979282014027175
+      }
+    ]
+  }
+}

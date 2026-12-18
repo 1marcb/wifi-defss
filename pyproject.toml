@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wifi-sensing"
+version = "0.1.0"
+description = "WiFi Channel State Information sensing: OFDM simulation, phase sanitization, Doppler, MUSIC and SpotFi."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "scikit-learn>=1.4",
+    "h5py>=3.10",
+    "csikit>=2.3",
+]
+
+[project.optional-dependencies]
+# Notebooks and the test suite (installed by scripts/setup_env.ps1).
+dev = ["pytest>=8", "jupyter>=1.0", "ipykernel>=6", "nbformat>=5.9", "nbconvert>=7"]
+# Phase 6 (learned sensing). Not needed for Phase 1.
+ml = ["torch>=2.6"]
+# Phase 4 (ESP32 serial capture). Not needed for Phase 1.
+hw = ["pyserial>=3.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Repo root on the path so tests can import the `experiments` package.
+pythonpath = ["."]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]

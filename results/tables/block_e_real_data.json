@@ -1,0 +1,12 @@
+{
+  "status": {
+    "signfi": false,
+    "signfi_path": "~\\wifi-csi-data\\signfi\\dataset_lab_276_dl.mat",
+    "widar_dat_files": 0,
+    "data_dir": "~\\wifi-csi-data"
+  },
+  "1.26": {
+    "status": "no timestamped captures; SignFi has no per-packet timestamps. Add Widar3.0 .dat files to rerun this step."
+  },
+  "checkpoint_e": "PENDING: dataset not downloaded"
+}

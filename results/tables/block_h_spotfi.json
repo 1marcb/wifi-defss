@@ -1,0 +1,144 @@
+{
+  "1.43": {
+    "peak_theta_deg": 25.0,
+    "peak_tau_ns": 70.0,
+    "kron_matches_block": true
+  },
+  "1.44-1.45": {
+    "smoothed_shape": [
+      30,
+      32
+    ],
+    "peaks": [
+      [
+        -30.0,
+        20.0
+      ],
+      [
+        45.0,
+        120.0
+      ],
+      [
+        15.0,
+        65.0
+      ]
+    ],
+    "truth": [
+      [
+        -30.0,
+        20.0
+      ],
+      [
+        15.0,
+        65.0
+      ],
+      [
+        45.0,
+        119.99999999999999
+      ]
+    ]
+  },
+  "1.46": {
+    "same angle 20 deg, delays 30 & 90 ns": {
+      "two_d_peaks": [
+        [
+          20.0,
+          30.0
+        ],
+        [
+          20.0,
+          90.0
+        ]
+      ],
+      "one_d_kind": "angle",
+      "one_d_peaks": [
+        20.0,
+        35.2
+      ]
+    },
+    "same delay 50 ns, angles -25 & 30 deg": {
+      "two_d_peaks": [
+        [
+          -21.0,
+          50.0
+        ]
+      ],
+      "one_d_kind": "delay",
+      "one_d_peaks": [
+        50.0
+      ]
+    },
+    "same delay, (15 x 3) window + forward-backward": {
+      "two_d_peaks": [
+        [
+          30.0,
+          50.0
+        ],
+        [
+          -25.0,
+          50.0
+        ]
+      ],
+      "one_d_kind": "delay",
+      "one_d_peaks": [
+        50.0
+      ]
+    }
+  },
+  "1.47": {
+    "direct_theta_deg": 10.1,
+    "true_direct_deg": 10.0,
+    "earliest_cluster": true,
+    "strongest_cluster_theta_deg": -35.3,
+    "clusters": [
+      {
+        "label": 0,
+        "size": 10,
+        "theta": -35.3,
+        "tau": -0.8,
+        "sd_theta": 2.93,
+        "sd_tau": 5.4,
+        "likelihood": 0.48
+      },
+      {
+        "label": 1,
+        "size": 6,
+        "theta": 53.0,
+        "tau": 61.5,
+        "sd_theta": 3.06,
+        "sd_tau": 5.74,
+        "likelihood": 0.14
+      },
+      {
+        "label": 2,
+        "size": 10,
+        "theta": 10.1,
+        "tau": -44.0,
+        "sd_theta": 0.54,
+        "sd_tau": 8.29,
+        "likelihood": 0.9
+      },
+      {
+        "label": 3,
+        "size": 3,
+        "theta": 47.67,
+        "tau": 80.67,
+        "sd_theta": 5.31,
+        "sd_tau": 2.36,
+        "likelihood": 0.08
+      },
+      {
+        "label": 4,
+        "size": 1,
+        "theta": 54.0,
+        "tau": 39.0,
+        "sd_theta": 0.0,
+        "sd_tau": 0.0,
+        "likelihood": 0.39
+      }
+    ]
+  },
+  "real": {
+    "status": "PENDING: SignFi (Intel 5300 CSI) not downloaded (docs/datasets.md)"
+  }
+}

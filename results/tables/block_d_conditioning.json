@@ -1,0 +1,65 @@
+{
+  "1.19": {
+    "true_hz": 17.0,
+    "peak_naive_hz": 18.318318318318315,
+    "peak_resampled_hz": 16.99810606060606
+  },
+  "1.20": {
+    "outliers": 38,
+    "detected": 38,
+    "false_alarms": 0,
+    "rmse_dirty": 0.41352146256270667,
+    "rmse_median": 0.10066846947424135,
+    "rmse_hampel": 0.01780566592827557
+  },
+  "1.21": {
+    "mean subtraction": {
+      "best_corr_with_truth": 0.9886972443735715,
+      "residual_slow_drift": 0.018511478100470255
+    },
+    "PCA (drop 1)": {
+      "best_corr_with_truth": 0.864812645651915,
+      "residual_slow_drift": 0.01602579225628007
+    },
+    "high-pass 0.1 Hz": {
+      "best_corr_with_truth": 0.9887459359444933,
+      "residual_slow_drift": 0.0004889466216167695
+    }
+  },
+  "1.22": {
+    "respiration": {
+      "gain_at_low_db": -3.0110959349605406,
+      "gain_at_high_db": -3.0104219526231537,
+      "gain_mid_db": 8.681145414761191e-12,
+      "settling_s": 66.66666666666667
+    },
+    "heart_rate": {
+      "gain_at_low_db": -3.01038102311433,
+      "gain_at_high_db": -3.010318248569195,
+      "gain_mid_db": -2.5030511977635023e-10,
+      "settling_s": 12.5
+    },
+    "gross_motion": {
+      "gain_at_low_db": -3.136096618682159,
+      "gain_at_high_db": -3.0103050110046685,
+      "gain_mid_db": 8.471221068195866e-12,
+      "settling_s": 33.333333333333336
+    },
+    "fine_gesture": {
+      "gain_at_low_db": -3.0108129612456467,
+      "gain_at_high_db": -3.010306207065989,
+      "gain_mid_db": -4.020389178325393e-10,
+      "settling_s": 5.0
+    }
+  },
+  "1.23": {
+    "subcarrier": 28,
+    "recovered_rate_hz": 0.24740992732333383,
+    "true_rate_hz": 0.25,
+    "outliers_flagged": 12989,
+    "decimated_shape": [
+      1894,
+      30
+    ]
+  }
+}
